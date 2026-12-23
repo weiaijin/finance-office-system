@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<!--
+ * ===================================================================
+ * dashboard.html  财务处工作台（财务处管理系统首页）
+ *
+ * 统计口径（与各业务页保持一致）：
+ *   学杂费  sj_fees          —— 每学期每生一条，items.<项目>.amount 应收、.paid 已缴
+ *   伙食费  sj_meal_fees     —— 每生每月一条，amount 应收 / paidAmount 实收
+ *   伙食收支 sj_meal_fin_income / sj_meal_fin_expense —— 伙食来款与支出
+ * ===================================================================
+-->
+<html lang="zh-CN" class="sj-shell sj-hiding">
+<head>
+    <meta charset="utf-8">
+    
+<!--sj-theme-preload--><script>(function(){try{
+var K='sj_theme_pref',raw='';
+try{raw=localStorage.getItem('__sj_theme_mirror')||''}catch(e){}
+try{if(!raw)raw=localStorage.getItem(K)||''}catch(e){}
+if(!raw){try{var m=document.cookie.match(new RegExp('(?:^|; )'+K+'=([^;]*)'));if(m)raw=decodeURIComponent(m[1])}catch(e){}}
+var p={};try{p=JSON.parse(raw||'{}')||{}}catch(e){}
+if(p.v!==3)p={};
+var t=p.theme||'ink';
+if(t==='auto'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'ink':'light'}
+if(t==='paper')t='light';
+if(t==='dark')t='ink';
+if(t==='green')t='forest';
+if(t==='orange')t='amber';
+var BG={ink:'#0e1116',graphite:'#121416',navy:'#0b1017',wine:'#120e10',forest:'#0d1211',amber:'#13100c',light:'#f1f4f8'};
+if(!BG[t])t='ink';
+var A={brass:1,copper:1,teal:1,green:1,steel:1,crimson:1,sand:1,slate:1};
+var F={compact:1,std:1,comfort:1,large:1};
+var r=document.documentElement;
+r.setAttribute('data-theme',t);
+r.setAttribute('data-accent',A[p.accent]?p.accent:'brass');
+r.setAttribute('data-font',F[p.font]?p.font:'std');
+r.style.backgroundColor=BG[t];
+try{r.style.setProperty('color-scheme',t==='light'?'light':'dark')}catch(e){}
+}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <!-- 主题首屏同步：必须在样式之前执行，避免先白后黑 -->
+    <script src="../assets/js/theme-boot.js"></script>
+    <script src="../assets/js/shell-cache.js"></script>
+    <link href="../assets/lib/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/lib/bootstrap-icons.css" rel="stylesheet">
+    <link href="../assets/css/theme.css?v=20261205d" rel="stylesheet">
+    <link href="../assets/css/ds.css?v=20261204q" rel="stylesheet">
+    <link href="../assets/css/pages/dashboard.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../tupian/xuexiaoLOGO.png">
+    <title>财务处工作台 - 榮玲康胶队中小学财务处管理系统</title>
+    <style>
+        .fw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-sp-3); margin-bottom: var(--ds-sp-3); }
+        @media (max-width: 1180px) { .fw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 760px)  { .fw-grid { grid-template-columns: 1fr; } }
+
+        .fw-card { background: var(--ds-bg-elev-1); border: 1px solid var(--ds-line); border-radius: var(--ds-r-3); padding: 14px 16px; min-width: 0; }
+        .fw-card .fw-lbl { font-size: var(--ds-fs-xs); color: var(--ds-text-3); display: flex; align-items: center; gap: 6px; }
+        .fw-card .fw-val { font-size: 24px; font-weight: 700; line-height: 1.35; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: .2px; }
+        .fw-card .fw-sub { font-size: var(--ds-fs-xs); color: var(--ds-text-3); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .fw-card .fw-sub b { color: var(--ds-text-2); font-weight: 600; }
+        .fw-ok { color: var(--ds-ok); }
+        .fw-danger { color: var(--ds-danger); }
+        .fw-accent { color: var(--ds-accent); }
+        .fw-bar { height: 6px; border-radius: 3px; background: var(--ds-bg-elev-3); margin-top: 10px; overflow: hidden; }
+        .fw-bar > i { display: block; height: 100%; background: var(--ds-accent); border-radius: 3px; }
+
+        .fw-chart-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--ds-sp-3); margin-bottom: var(--ds-sp-3); }
+        @media (max-width: 1180px) { .fw-chart-wrap { grid-template-columns: 1fr; } }
+        .fw-chart { width: 100%; height: 260px; }
+
+        .fw-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        @media (max-width: 1180px) { .fw-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .fw-link { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--ds-line); border-radius: var(--ds-r-2);
+            background: var(--ds-bg-elev-2); color: var(--ds-text); text-decoration: none; transition: border-color .15s, background .15s; }
+        .fw-link:hover { border-color: var(--ds-accent); background: var(--ds-bg-hover); color: var(--ds-text); }
+        .fw-link i { font-size: 18px; color: var(--ds-accent); }
+        .fw-link .t { font-size: var(--ds-fs-sm); font-weight: 600; }
+        .fw-link .d { font-size: var(--ds-fs-xs); color: var(--ds-text-3); }
+    </style>
+    <link href="../assets/css/legacy-shell.css" rel="stylesheet">
+    <script src="../assets/js/legacy-shell-boot.js"></script>
+</head>
+<body>
+<div id="sjTitleBar"><img class="sj-tb-logo" src="../财务处.ico" alt=""><span class="sj-tb-brand">财务处管理系统</span><button type="button" class="sj-tb-btn" data-act="settings">设置</button><button type="button" class="sj-tb-btn" data-act="about" style="min-width:90px">关于应用</button><span class="sj-tb-spacer"></span><button type="button" class="sj-tb-btn sj-tb-win" data-act="min">—</button><button type="button" class="sj-tb-btn sj-tb-win" data-act="max">□</button><button type="button" class="sj-tb-btn sj-tb-win" data-act="close">✕</button></div>
+<div id="app"></div>
+<script>window.__sjGhostShell&&window.__sjGhostShell()</script>
+<script src="../assets/lib/jquery.min.js"></script>
+<script src="../assets/lib/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/common.js?v=20261214f"></script>
+<script src="../assets/js/sj-datepicker.js?v=20261204q"></script>
+<link href="../assets/css/sj-datepicker.css" rel="stylesheet">
+<script src="../assets/js/legacy-auth.js"></script>
+<script src="../assets/js/legacy-modals.js"></script>
+<script src="../assets/js/office-notice.js"></script>
+<script src="../assets/js/legacy-sysmodal.js"></script>
+<script src="../assets/js/legacy-dropdown.js"></script>
+<script src="../assets/js/legacy-import.js"></script>
+<script src="../assets/js/data-package.js?v=20261223"></script>
+<script src="../assets/js/quick-import.js"></script>
+<script src="../assets/js/import-hub.js"></script>
+
+<script src="../assets/js/layout.js?v=20261213c"></script>
+<script src="../assets/js/theme-switcher.js?v=20261201"></script>
+<script src="../assets/js/ui.js?v=20261201c"></script>
+<script src="../assets/lib/echarts.min.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    // 数据由 IndexedDB 异步载入（SJ.onReady 之后才可读），
+    // 之前直接同步统计会读到空表，导致首页所有卡片都显示 0。
+    function boot() {
+    var $content = Layout.render('dashboard', { title: '财务处工作台', breadcrumb: '系统首页' });
+
+    function money(n) {
+        n = Number(n) || 0;
+        return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function num(n) { return Number(n) || 0; }
+    var mNow = new Date().getMonth() + 1;
+
+    var currentTerm = '';
+    try { currentTerm = SJ.Utils.getCurrentTerm() || ''; } catch (e) { currentTerm = ''; }
+
+    var fees = [], mealFees = [], mealFinInc = [], mealFinExp = [], students = [];
+    try { fees = SJ.Dao.list(SJ.KEYS.FEES) || []; } catch (e) { }
+    try { mealFees = SJ.Dao.list(SJ.KEYS.MEAL_FEES) || []; } catch (e) { }
+    try { mealFinInc = SJ.Dao.list(SJ.KEYS.MEAL_FIN_INCOME) || []; } catch (e) { }
+    try { mealFinExp = SJ.Dao.list(SJ.KEYS.MEAL_FIN_EXPENSE) || []; } catch (e) { }
+    try { students = SJ.Dao.listByTerm(SJ.KEYS.STUDENTS, currentTerm) || []; } catch (e) { students = []; }
+
+    function inTerm(r) { return !currentTerm || !r.term || r.term === currentTerm; }
+
+    /* ---------- 学杂费：应收 / 已收 / 欠费 ----------
+       统计口径（2026-12-13 修正）：只统计「当前学期名册里还在册」的学生，
+       且每生只取一条记录（同一学生存在多条时取应收合计最大的那条），
+       否则历史名单残留 + 重复记录会把总额翻倍，工作台数字远超真实收费。 */
+    var stuIds = {};
+    students.forEach(function (s) { if (s && s.id) stuIds[s.id] = true; });
+    var stuCount = Object.keys(stuIds).length;
+
+    var feeByStu = {};       // studentId -> { due, paid }
+    fees.filter(inTerm).forEach(function (r) {
+        if (!r || !stuIds[r.studentId]) return;
+        var items = r.items || {}, due = 0, paid = 0;
+        Object.keys(items).forEach(function (k) {
+            due += num(items[k] && items[k].amount);
+            paid += num(items[k] && items[k].paid);
+        });
+        var prev = feeByStu[r.studentId];
+        if (!prev || due > prev.due || (due === prev.due && paid > prev.paid))
+            feeByStu[r.studentId] = { due: due, paid: paid };
+    });
+
+    var feeDue = 0, feePaid = 0, feePaidStu = 0, feeOweStu = 0, feeFreeStu = 0, feeOweSum = 0;
+    Object.keys(feeByStu).forEach(function (sid) {
+        var r = feeByStu[sid];
+        feeDue += r.due; feePaid += r.paid;
+        // 人数口径：应收为 0 的是免收（董事长家、教职工子女等），不算「未缴」；
+        // 只有「应收 > 已收」才算欠费，其余为已缴清。
+        if (r.due <= 0) feeFreeStu++;
+        else if (r.paid + 0.01 < r.due) { feeOweStu++; feeOweSum += r.due - r.paid; }
+        else feePaidStu++;
+    });
+    var feeRate = feeDue > 0 ? Math.min(100, Math.round(feePaid / feeDue * 1000) / 10) : 0;
+
+    /* ---------- 伙食费：本月应收 / 实收 ----------
+       同样只认在册学生，并按「学生 + 月份」去重（重复记录逐项取最大值）。 */
+    var mealDue = 0, mealPaid = 0, mealTermPaid = 0, mealTermDue = 0;
+    var mealBySlot = {};
+    mealFees.filter(inTerm).forEach(function (r) {
+        if (!r || !stuIds[r.studentId]) return;
+        var key = r.studentId + '#' + r.month;
+        var slot = mealBySlot[key];
+        if (!slot) slot = mealBySlot[key] = { month: parseInt(r.month, 10), amount: 0, paidAmount: 0 };
+        slot.amount = Math.max(slot.amount, num(r.amount));
+        slot.paidAmount = Math.max(slot.paidAmount, num(r.paidAmount));
+    });
+    Object.keys(mealBySlot).forEach(function (k) {
+        var r = mealBySlot[k];
+        mealTermDue += r.amount; mealTermPaid += r.paidAmount;
+        if (r.month === mNow) { mealDue += r.amount; mealPaid += r.paidAmount; }
+    });
+    var mealTermOwe = Math.max(0, mealTermDue - mealTermPaid);   // 学期未收
+    var mealOweM = Math.max(0, mealDue - mealPaid);              // 本月未收
+
+    /* ---------- 伙食费收支：本月来款 / 支出 / 结余（口径对齐伙食费收支页） ---------- */
+    // 报名费（学杂费 items.jiaobao.paid）合计，仅开学首月（第一学期 9 月 / 第二学期 3 月）计入伙食来款
+    var jbTotal = 0;
+    fees.forEach(function (r) {
+        if (r.term !== currentTerm) return;
+        var cell = r.items && r.items.jiaobao;
+        jbTotal += num(cell && cell.paid);
+    });
+    var isFirstTerm = /第一学期/.test(currentTerm) || (!/第二学期/.test(currentTerm) && !(mNow >= 2 && mNow <= 7));
+    var openingMonth = isFirstTerm ? 9 : 3;
+    var jbNow = (mNow === openingMonth) ? jbTotal : 0;
+
+    var mealIncM = 0, mealExpM = 0;
+    mealFinInc.filter(inTerm).forEach(function (r) {
+        if (parseInt(r.month, 10) !== mNow) return;
+        mealIncM += num(r.amount);
+    });
+    mealFinExp.filter(inTerm).forEach(function (r) {
+        if (parseInt(r.month, 10) !== mNow) return;
+        mealExpM += num(r.amount);
+    });
+    var mealBalance = Math.round((mealPaid + mealIncM + jbNow - mealExpM) * 100) / 100;
+
+    /* ---------- 学期累计：来款（伙食已收 + 其他来款 + 报名费）、支出、结余/超支 ---------- */
+    var mealIncTerm = 0, mealExpTerm = 0;
+    mealFinInc.filter(inTerm).forEach(function (r) { mealIncTerm += num(r.amount); });
+    mealFinExp.filter(inTerm).forEach(function (r) { mealExpTerm += num(r.amount); });
+    var mealTermIn = Math.round((mealTermPaid + mealIncTerm + jbTotal) * 100) / 100;
+    var mealTermBalance = Math.round((mealTermIn - mealExpTerm) * 100) / 100;
+
+    var noData = (students.length === 0 && fees.length === 0);
+
+    var mainHtml = '' +
+        '<div class="fw-dash">' +
+        '<div class="mg-banner" id="mgBanner">' +
+        '  <div class="mg-banner-track" id="mgBannerTrack"></div>' +
+        '  <button type="button" class="mg-banner-arrow prev" id="mgBannerPrev" aria-label="上一张">‹</button>' +
+        '  <button type="button" class="mg-banner-arrow next" id="mgBannerNext" aria-label="下一张">›</button>' +
+        '  <div class="mg-banner-dots" id="mgBannerDots"></div>' +
+        '  <div class="mg-banner-empty" id="mgBannerEmpty">' +
+        '    <div class="mg-banner-empty-t">暂无首页图片</div>' +
+        '    <div class="mg-banner-empty-p" id="mgBannerPath"></div>' +
+        '    <div class="mg-banner-empty-a">' +
+        '      <button type="button" class="btn btn-outline-secondary btn-sm" id="mgBannerOpen">打开图片文件夹</button>' +
+        '      <button type="button" class="btn btn-outline-secondary btn-sm" id="mgBannerRefresh">刷新</button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>' +
+        '<div class="fw-grid">' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-receipt"></i>学杂费应收（本学年学期）</div>' +
+        '    <div class="fw-val">￥' + money(feeDue) + '</div>' +
+        '    <div class="fw-sub"><span>已缴清 <b>' + feePaidStu + '</b> 人</span><span>名册 <b>' + stuCount + '</b> 人 · 欠费 <b>' + feeOweStu + '</b> 人 · 免收 <b>' + feeFreeStu + '</b> 人</span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-cash-coin"></i>学杂费已收 / 收缴率</div>' +
+        '    <div class="fw-val fw-ok">￥' + money(feePaid) + '</div>' +
+        '    <div class="fw-sub"><span>收缴率 <b>' + feeRate + '%</b></span><span>未收 <b class="fw-danger">￥' + money(feeOweSum) + '</b></span></div>' +
+        '    <div class="fw-bar"><i style="width:' + feeRate + '%"></i></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-exclamation-circle"></i>学杂费欠费合计</div>' +
+        '    <div class="fw-val fw-danger">￥' + money(feeOweSum) + '</div>' +
+        '    <div class="fw-sub"><span>按「应缴 − 已缴」逐生累计 · 欠费 <b>' + feeOweStu + '</b> 人</span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-cup-hot"></i>本学期伙食费应收</div>' +
+        '    <div class="fw-val">￥' + money(mealTermDue) + '</div>' +
+        '    <div class="fw-sub"><span>已收 <b class="fw-ok">￥' + money(mealTermPaid) + '</b></span><span>未收 <b class="fw-danger">￥' + money(mealTermOwe) + '</b></span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-check-circle"></i>本学期伙食费已收</div>' +
+        '    <div class="fw-val fw-ok">￥' + money(mealTermPaid) + '</div>' +
+        '    <div class="fw-sub"><span>应收 <b>￥' + money(mealTermDue) + '</b></span><span>未收 <b class="fw-danger">￥' + money(mealTermOwe) + '</b></span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-exclamation-circle"></i>本学期伙食费未收</div>' +
+        '    <div class="fw-val fw-danger">￥' + money(mealTermOwe) + '</div>' +
+        '    <div class="fw-sub"><span>应收 <b>￥' + money(mealTermDue) + '</b></span><span>已收 <b class="fw-ok">￥' + money(mealTermPaid) + '</b></span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-cup-hot"></i>' + mNow + ' 月伙食费收缴</div>' +
+        '    <div class="fw-val fw-accent">￥' + money(mealPaid) + '</div>' +
+        '    <div class="fw-sub"><span>应收 <b>￥' + money(mealDue) + '</b></span><span>未收 <b class="fw-danger">￥' + money(mealOweM) + '</b></span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-arrow-up-circle"></i>' + mNow + ' 月伙食开支</div>' +
+        '    <div class="fw-val fw-danger">￥' + money(mealExpM) + '</div>' +
+        '    <div class="fw-sub"><span>本月支出合计</span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-wallet2"></i>' + mNow + ' 月伙食' + (mealBalance >= 0 ? '结余' : '超支') + '</div>' +
+        '    <div class="fw-val ' + (mealBalance >= 0 ? 'fw-ok' : 'fw-danger') + '">￥' + money(mealBalance) + '</div>' +
+        '    <div class="fw-sub"><span>其他来款 <b>￥' + money(mealIncM) + '</b></span>' + (jbNow > 0 ? '<span>报名费 <b>￥' + money(jbNow) + '</b></span>' : '') + '<span>已收 + 来款 − 开支</span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-cash-stack"></i>学期来款总额</div>' +
+        '    <div class="fw-val fw-ok">￥' + money(mealTermIn) + '</div>' +
+        '    <div class="fw-sub"><span>伙食已收 <b>￥' + money(mealTermPaid) + '</b></span><span>其他来款 <b>￥' + money(mealIncTerm) + '</b></span>' + (jbTotal > 0 ? '<span>报名费 <b>￥' + money(jbTotal) + '</b></span>' : '') + '</div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-arrow-down-circle"></i>学期支出总额</div>' +
+        '    <div class="fw-val fw-danger">￥' + money(mealExpTerm) + '</div>' +
+        '    <div class="fw-sub"><span>学期支出合计</span></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl"><i class="bi bi-wallet2"></i>学期' + (mealTermBalance >= 0 ? '结余' : '超支') + '</div>' +
+        '    <div class="fw-val ' + (mealTermBalance >= 0 ? 'fw-ok' : 'fw-danger') + '">￥' + money(mealTermBalance) + '</div>' +
+        '    <div class="fw-sub"><span>来款 − 支出</span></div>' +
+        '  </div>' +
+        '</div>' +
+
+        '<div class="fw-chart-wrap">' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl" style="margin-bottom:6px"><i class="bi bi-bar-chart-line"></i>本学期伙食收支趋势</div>' +
+        '    <div class="fw-chart" id="fwChartTrend"></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl" style="margin-bottom:6px"><i class="bi bi-pie-chart"></i>学杂费收缴结构</div>' +
+        '    <div class="fw-chart" id="fwChartFee"></div>' +
+        '  </div>' +
+        '  <div class="fw-card">' +
+        '    <div class="fw-lbl" style="margin-bottom:6px"><i class="bi bi-pie-chart"></i>伙食费收缴结构</div>' +
+        '    <div class="fw-chart" id="fwChartMeal"></div>' +
+        '  </div>' +
+        '</div>' +
+
+        '<h3 class="mg-dash-title">常用模块</h3>' +
+        '<div class="row g-3">' +
+        '  <div class="col-12 col-md-6 col-xl-3"><a class="mg-module" href="fee-management.html"><span class="mg-module-icon"><i class="bi bi-cash-coin"></i></span><span class="mg-module-text"><strong>学杂费管理</strong><small>按学生登记应收 / 已缴 / 欠费</small></span><i class="bi bi-arrow-right mg-module-arrow"></i></a></div>' +
+        '  <div class="col-12 col-md-6 col-xl-3"><a class="mg-module" href="meal-fee-management.html"><span class="mg-module-icon"><i class="bi bi-cup-hot"></i></span><span class="mg-module-text"><strong>伙食费收缴</strong><small>按学生按月登记缴费</small></span><i class="bi bi-arrow-right mg-module-arrow"></i></a></div>' +
+        '  <div class="col-12 col-md-6 col-xl-3"><a class="mg-module" href="meal-finance-management.html"><span class="mg-module-icon"><i class="bi bi-cash-stack"></i></span><span class="mg-module-text"><strong>伙食费收支</strong><small>伙食费来款与支出明细</small></span><i class="bi bi-arrow-right mg-module-arrow"></i></a></div>' +
+        '  <div class="col-12 col-md-6 col-xl-3"><a class="mg-module" href="finance-ledger.html"><span class="mg-module-icon"><i class="bi bi-briefcase"></i></span><span class="mg-module-text"><strong>台账管理</strong><small>资产与物资出入库</small></span><i class="bi bi-arrow-right mg-module-arrow"></i></a></div>' +
+        '</div>' +
+        '</div>';
+
+    $content.html(mainHtml);
+
+    /* ---------- 顶部校名横幅 7 秒后收起：把让出的高度接过来（严格同政教处） ----------
+       与政教处 dashboard.js 完全一致：有富余空间时图片区随之上移并加高，不会留一条空白；
+       内容本来就超出视口时不动，避免把页面越撑越长。 */
+    (function () {
+        var $banner = jQuery('#mgBanner');
+        if (!$banner.length) return;
+
+        document.addEventListener('sj:school-banner-hide', function (e) {
+            var freed = (e && e.detail && e.detail.height) || 0;
+            if (!freed || !$banner.length) return;
+            var mc = document.getElementById('main-content');
+            var wrap = mc && mc.querySelector('.fw-dash');
+            if (!mc || !wrap) return;
+            var cs = window.getComputedStyle(mc);
+            var padT = parseFloat(cs.paddingTop) || 0;
+            var padB = parseFloat(cs.paddingBottom) || 0;
+            var boxTop = mc.getBoundingClientRect().top + padT;
+            var last = wrap.lastElementChild || wrap;
+            var used = last.getBoundingClientRect().bottom - boxTop;
+            var spare = (mc.clientHeight - padT - padB) - used;
+            var grow = Math.max(0, Math.min(freed, spare + freed));
+            // 财务处首页内容本身常超一屏（卡片+图表+入口），此时 spare 为负，
+            // 政教处的公式会判成 0 而完全不接高度；这里兜底为「照样把横幅让出的高度接过来」，
+            // 保证和政教处一样的观感：横幅一开始收，图片同步变高
+            if (grow < 8) grow = Math.round(freed);
+            if (grow < 8) return;
+            var cur = $banner[0].offsetHeight;
+            $banner[0].style.height = Math.round(cur + grow) + 'px';
+        });
+        // 改过内联高度后，窗口尺寸一变就回到响应式高度，避免不同屏幕下变形
+        jQuery(window).on('resize.mgBanner', function () { if ($banner.length) $banner[0].style.height = ''; });
+    })();
+
+    /* ---------- 图表 ---------- */
+    function cssVar(name, fallback) {
+        try {
+            var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+            return (v && v.trim()) || fallback;
+        } catch (e) { return fallback; }
+    }
+    var cText = cssVar('--ds-text-2', '#c9d1d9');
+    var cText3 = cssVar('--ds-text-3', '#8b949e');
+    var cLine = cssVar('--ds-line', '#30363d');
+    var cOk = cssVar('--ds-ok', '#3fb950');
+    var cDanger = cssVar('--ds-danger', '#f85149');
+
+    /* 月份轴按「当前学期」取，不跨学期：
+       第一学期 9/10/11/12/1 月，第二学期 3/4/5/6/7 月（与收费等页口径一致） */
+    var termIsFirst;
+    if (/第二学期/.test(currentTerm)) termIsFirst = false;
+    else if (/第一学期/.test(currentTerm)) termIsFirst = true;
+    else { var _mm = new Date().getMonth() + 1; termIsFirst = !(_mm >= 2 && _mm <= 7); }
+    var monthList = (termIsFirst ? [9, 10, 11, 12, 1] : [3, 4, 5, 6, 7]).map(function (m) {
+        return { m: m, label: m + '月', inc: 0, exp: 0, paid: 0, jb: 0 };
+    });
+    // 学生伙食费已收按月聚合（与收缴卡同口径：在册学生 + 学生月份去重取最大）
+    Object.keys(mealBySlot).forEach(function (k) {
+        var r = mealBySlot[k], hit = null;
+        for (var i = 0; i < monthList.length; i++) if (monthList[i].m === r.month) { hit = monthList[i]; break; }
+        if (!hit) return;
+        hit.paid += r.paidAmount;
+    });
+    // 报名费仅计入开学首月
+    var openingM = termIsFirst ? 9 : 3;
+    monthList.forEach(function (x) { if (x.m === openingM) x.jb += jbTotal; });
+    mealFinInc.filter(inTerm).forEach(function (r) {
+        var m = parseInt(r.month, 10), hit = null;
+        for (var i = 0; i < monthList.length; i++) if (monthList[i].m === m) { hit = monthList[i]; break; }
+        if (!hit) return;
+        hit.inc += num(r.amount);
+    });
+    mealFinExp.filter(inTerm).forEach(function (r) {
+        var m = parseInt(r.month, 10), hit = null;
+        for (var i = 0; i < monthList.length; i++) if (monthList[i].m === m) { hit = monthList[i]; break; }
+        if (!hit) return;
+        hit.exp += num(r.amount);
+    });
+
+    try {
+        var chart1 = echarts.init(document.getElementById('fwChartTrend'));
+        chart1.setOption({
+            color: [cOk, cDanger],
+            grid: { left: 50, right: 12, top: 28, bottom: 24 },
+            tooltip: {
+                trigger: 'axis',
+                formatter: function (params) {
+                    var x = monthList[params[0].dataIndex];
+                    var inc = x.paid + x.inc + x.jb;
+                    var bal = inc - x.exp;
+                    var lines = [params[0].axisValue];
+                    params.forEach(function (p) {
+                        lines.push(p.marker + ' ' + p.seriesName + ' ￥' + money(p.value));
+                    });
+                    var balName = bal >= 0 ? '结余' : '超支';
+                    var balColor = bal >= 0 ? cOk : cDanger;
+                    lines.push('<span style="color:' + balColor + '">● ' + balName + ' ￥' + money(Math.abs(bal)) + '</span>');
+                    return lines.join('<br/>');
+                }
+            },
+            legend: { data: ['来款', '支出'], right: 0, top: 0, textStyle: { color: cText3, fontSize: 11 }, itemWidth: 10, itemHeight: 10 },
+            xAxis: {
+                type: 'category',
+                data: monthList.map(function (x) { return x.label; }),
+                axisLine: { lineStyle: { color: cLine } },
+                axisLabel: { color: cText3, fontSize: 11 }
+            },
+            yAxis: {
+                type: 'value',
+                splitLine: { lineStyle: { color: cLine, opacity: .45 } },
+                axisLabel: { color: cText3, fontSize: 11 }
+            },
+            series: [
+                { name: '来款', type: 'bar', barMaxWidth: 14, data: monthList.map(function (x) { return Math.round(x.paid + x.inc + x.jb); }), itemStyle: { borderRadius: [3, 3, 0, 0] } },
+                { name: '支出', type: 'bar', barMaxWidth: 14, data: monthList.map(function (x) { return Math.round(x.exp); }), itemStyle: { borderRadius: [3, 3, 0, 0] } }
+            ]
+        });
+
+        var chart2 = echarts.init(document.getElementById('fwChartFee'));
+        var pieTotal = Math.round(feePaid) + Math.max(0, Math.round(feeDue - feePaid));
+        if (pieTotal <= 0) {
+            chart2.setOption({
+                title: {
+                    text: '暂无收费数据',
+                    left: 'center', top: '46%',
+                    textStyle: { color: cText3, fontSize: 12, fontWeight: 'normal' }
+                },
+                series: [{
+                    type: 'pie', radius: ['52%', '74%'], center: ['50%', '54%'], silent: true,
+                    itemStyle: { borderWidth: 0 },
+                    data: [{ value: 1, itemStyle: { color: cssVar('--ds-bg-elev-3', '#21262d') }, label: { show: false }, labelLine: { show: false } }]
+                }]
+            });
+        } else {
+            chart2.setOption({
+                color: [cOk, cDanger],
+                tooltip: { trigger: 'item', valueFormatter: function (v) { return '￥' + money(v); } },
+                series: [{
+                    type: 'pie',
+                    radius: ['52%', '74%'],
+                    center: ['50%', '54%'],
+                    itemStyle: { borderColor: cssVar('--ds-bg-elev-1', '#161b22'), borderWidth: 2 },
+                    label: { color: cText, fontSize: 11, formatter: '{b}\n{d}%' },
+                    labelLine: { length: 8, length2: 8, lineStyle: { color: cLine } },
+                    data: [
+                        { name: '已收', value: Math.round(feePaid) },
+                        { name: '欠费', value: Math.max(0, Math.round(feeDue - feePaid)) }
+                    ]
+                }]
+            });
+        }
+
+        var chart3 = echarts.init(document.getElementById('fwChartMeal'));
+        var mealPieTotal = Math.round(mealTermPaid) + Math.max(0, Math.round(mealTermDue - mealTermPaid));
+        if (mealPieTotal <= 0) {
+            chart3.setOption({
+                title: {
+                    text: '暂无伙食数据',
+                    left: 'center', top: '46%',
+                    textStyle: { color: cText3, fontSize: 12, fontWeight: 'normal' }
+                },
+                series: [{
+                    type: 'pie', radius: ['52%', '74%'], center: ['50%', '54%'], silent: true,
+                    itemStyle: { borderWidth: 0 },
+                    data: [{ value: 1, itemStyle: { color: cssVar('--ds-bg-elev-3', '#21262d') }, label: { show: false }, labelLine: { show: false } }]
+                }]
+            });
+        } else {
+            chart3.setOption({
+                color: [cOk, cDanger],
+                tooltip: { trigger: 'item', valueFormatter: function (v) { return '￥' + money(v); } },
+                series: [{
+                    type: 'pie',
+                    radius: ['52%', '74%'],
+                    center: ['50%', '54%'],
+                    itemStyle: { borderColor: cssVar('--ds-bg-elev-1', '#161b22'), borderWidth: 2 },
+                    label: { color: cText, fontSize: 11, formatter: '{b}\n{d}%' },
+                    labelLine: { length: 8, length2: 8, lineStyle: { color: cLine } },
+                    data: [
+                        { name: '已收', value: Math.round(mealTermPaid) },
+                        { name: '未收', value: Math.max(0, Math.round(mealTermDue - mealTermPaid)) }
+                    ]
+                }]
+            });
+        }
+
+        window.addEventListener('resize', function () { chart1.resize(); chart2.resize(); chart3.resize(); });
+    } catch (e) {
+        console.warn('[dashboard] 图表渲染失败:', e);
+    }
+    }
+
+    /* 供「数据导入提示」清空数据后立刻重绘本页（legacy-import.js 的 refreshAfterClear 调用） */
+    window.__sjReboot = boot;
+    if (window.SJ && typeof SJ.onReady === 'function') SJ.onReady(boot); else boot();
+})();
+</script>
+
+<script>
+/* 首页图片轮播：图片来自 数据中心\{当前学期}\首页图片，放进去自动读取；5 秒自动切换，支持箭头/圆点/悬停暂停 */
+SJ.onReady(function () {
+    var $banner = jQuery('#mgBanner');
+    if (!$banner.length) return;
+    var NB = window.NativeBridge;
+    var term = (SJ.Utils && SJ.Utils.getCurrentTerm) ? SJ.Utils.getCurrentTerm() : '';
+    var MAX_BYTES = 15 * 1024 * 1024, MAX_COUNT = 20;
+    var state = { slides: [], idx: 0, timer: null, sig: '', dir: '', loaded: false };
+
+    function showEmpty(title, pathText) {
+        stopAuto();
+        $banner.addClass('is-empty');
+        jQuery('#mgBannerTrack').empty();
+        jQuery('#mgBannerDots').empty();
+        jQuery('#mgBannerEmpty .mg-banner-empty-t').text(title);
+        jQuery('#mgBannerPath').text(pathText || '');
+    }
+    function show(i) {
+        if (!state.slides.length) return;
+        state.idx = (i + state.slides.length) % state.slides.length;
+        jQuery('#mgBannerTrack .mg-banner-slide').removeClass('active').eq(state.idx).addClass('active');
+        jQuery('#mgBannerDots .mg-banner-dot').removeClass('active').eq(state.idx).addClass('active');
+    }
+    function startAuto() {
+        stopAuto();
+        if (state.slides.length < 2) return;
+        state.timer = setInterval(function () { show(state.idx + 1); }, 5000);
+    }
+    function stopAuto() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+    function render() {
+        if (!state.slides.length) return;
+        $banner.removeClass('is-empty');
+        jQuery('#mgBannerTrack').html(state.slides.map(function (s, i) {
+            return '<div class="mg-banner-slide' + (i === 0 ? ' active' : '') + '"><img src="' + s.url + '"' +
+                ' decoding="async" draggable="false" alt="校园图片"></div>';
+        }).join(''));
+        jQuery('#mgBannerDots').html(state.slides.map(function (_, i) {
+            return '<span class="mg-banner-dot' + (i === 0 ? ' active' : '') + '" data-i="' + i + '"></span>';
+        }).join(''));
+        show(0);
+        startAuto();
+    }
+    function load(force) {
+        if (!NB || typeof NB.listBannerImages !== 'function') {
+            showEmpty('当前为浏览器打开，首页轮播图请在桌面端查看', '');
+            return;
+        }
+        Promise.resolve(NB.listBannerImages(term)).then(function (res) {
+            var files = (res && res.files) || [];
+            var dir = (res && res.dir) || '';
+            state.dir = dir;
+            var sig = files.map(function (f) { return f.name + '|' + f.mtime; }).join(';');
+            if (!force && state.loaded && sig === state.sig) return;
+            state.sig = sig; state.loaded = true;
+            var usable = files.filter(function (f) { return f.size <= MAX_BYTES; }).slice(0, MAX_COUNT);
+            var slides = [];
+            usable.forEach(function (f) {
+                var url = '';
+                try { url = NB.readBannerImage(f.name, f.dir || dir, f.mtime || '') || ''; } catch (e) { url = ''; }
+                if (url) slides.push({ url: url, name: f.name });
+            });
+            state.slides = slides; state.idx = 0;
+            if (!slides.length) {
+                var tip = files.length ? '图片过大（单张需小于 15MB），压缩后放入该文件夹即可'
+                                       : '把校园图片放进该文件夹后会自动读取并轮播';
+                showEmpty(files.length ? '图片过大，暂不展示' : '暂无首页图片', tip + (dir ? '　' + dir : ''));
+                return;
+            }
+            render();
+        }).catch(function () { showEmpty('首页图片读取失败', state.dir || ''); });
+    }
+    jQuery('#mgBannerPrev').on('click', function () { show(state.idx - 1); startAuto(); });
+    jQuery('#mgBannerNext').on('click', function () { show(state.idx + 1); startAuto(); });
+    jQuery('#mgBannerDots').on('click', '.mg-banner-dot', function () {
+        show(parseInt(jQuery(this).attr('data-i'), 10) || 0); startAuto();
+    });
+    $banner.on('mouseenter', stopAuto).on('mouseleave', startAuto);
+    jQuery('#mgBannerOpen').on('click', function () {
+        if (!NB || typeof NB.openFile !== 'function' || !state.dir) return;
+        NB.openFile(state.dir);
+    });
+    jQuery('#mgBannerRefresh').on('click', function () { load(true); });
+
+    load(false);
+    setInterval(function () { load(false); }, 60000);
+    jQuery(window).on('focus', function () { load(false); });
+});
+</script>
+<script src="../assets/js/legacy-titlebar.js"></script>
+</body>
+</html>
